@@ -40,8 +40,9 @@ section{margin-top:26px}
 .pc{flex:none;width:210px;background:var(--card);border-radius:var(--r);overflow:hidden;scroll-snap-align:start;box-shadow:0 4px 14px #12382f14;position:relative;cursor:pointer}
 .pc .im,.big .im{height:132px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff}
 .pc .tx{padding:12px 14px 14px}
-.pc b{display:block;font-size:15px;margin-bottom:3px}
-.pc small{color:var(--mut);font-size:12px}
+.pc b,.big b{display:block;font-size:15px;margin-bottom:3px}
+.big b{font-size:17px}
+.pc small,.big small{display:block;color:var(--mut);font-size:12px}
 .hrt{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;border:0;background:#ffffffe6;font-size:16px}
 .ad{margin:22px 18px 0;border-radius:var(--r);overflow:hidden;background:repeating-linear-gradient(135deg,#fff,#fff 10px,#f5f7f2 10px,#f5f7f2 20px);border:1.5px dashed #12382f40;text-align:center;color:var(--ol);font-size:14px}
 .ad .ph{padding:34px 10px;font-weight:600}
@@ -75,6 +76,7 @@ nav button.on{background:#ffffff1f;color:#fff}
 .gal>*{flex:none;width:100%;height:240px;scroll-snap-align:center;object-fit:cover;background:var(--ol2);display:flex;align-items:center;justify-content:center;font-size:70px;color:#fff;border:0}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .acts a,.btn{background:var(--ol);color:#fff;text-decoration:none;text-align:center;padding:13px 4px;border-radius:16px;font-size:13px;border:0;font-family:inherit;font-weight:600}
+.acts a.tt{grid-column:1/-1;background:#000}
 .acts a.g{background:#1b9a5b}.acts a.y{background:var(--gold);color:var(--ol)}
 .fm label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
 .fm input,.fm select,.fm textarea{width:100%;border:1.5px solid #12382f22;border-radius:14px;padding:11px 12px;font:inherit;font-size:14px;background:#fff}
@@ -182,7 +184,7 @@ function openP(id){const p=S.places.find(x=>x.id==id);if(!p)return;
  const g=(p.im||[]).map(u=>`<img src="${esc(u)}" loading="lazy">`).join('')+vid||`<div style="background:${grad(p.c)}">${cat(p.c)[2]}</div>`;
  const wa=(p.ph||'').replace(/\D/g,'').replace(/^0/,'970');
  $('sheet').innerHTML=`<button class="x" onclick="closeM()">✕</button><div class="gal">${g}</div><div class="pad"><small style="color:var(--gold);font-weight:700">${cat(p.c)[2]} ${cat(p.c)[1]}</small><h2 style="margin:4px 0 8px;font-size:23px">${esc(p.n)}</h2><p style="color:var(--mut);font-size:14px;line-height:1.8">${esc(p.d)}</p><p style="margin-top:10px;font-size:14px">📍 ${esc(p.ad)}</p>
- <div class="acts"><a href="tel:${esc(p.ph)}">📞 اتصال</a><a class="g" href="https://wa.me/${wa}" target="_blank">واتساب</a><a class="y" href="${esc(p.map)}" target="_blank">📍 الموقع</a></div>
+ <div class="acts"><a href="tel:${esc(p.ph)}">📞 اتصال</a><a class="g" href="https://wa.me/${wa}" target="_blank">واتساب</a><a class="y" href="${esc(p.map)}" target="_blank">📍 الموقع</a>${/^https?:\/\//i.test(p.tt||'')?`<a class="tt" href="${esc(p.tt)}" target="_blank" rel="noopener">🎵 شاهد على تيك توك</a>`:''}</div>
  ${AUTHED?`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" onclick="edit(${p.id})">تعديل</button><button class="btn" style="background:var(--red)" onclick="del(${p.id})">حذف</button></div>`:''}</div>`;
  $('mod').classList.add('on')}
 function closeM(){$('mod').classList.remove('on')}
@@ -191,14 +193,14 @@ function edit(id){const p=S.places.find(x=>x.id==id)||{c:'hotel',im:[]};
  <label>الاسم</label><input id="e1" value="${esc(p.n)}"><label>الفئة</label><select id="e2">${CATS.map(c=>`<option value="${c[0]}" ${c[0]===p.c?'selected':''}>${c[1]}</option>`).join('')}</select>
  <label>الوصف</label><textarea id="e3" rows="3">${esc(p.d)}</textarea><label>الهاتف</label><input id="e4" value="${esc(p.ph)}"><label>العنوان</label><input id="e5" value="${esc(p.ad)}">
  <label>رابط الموقع (خرائط جوجل)</label><input id="e6" value="${esc(p.map)}"><label>روابط الصور (كل رابط في سطر)</label><textarea id="e7" rows="4">${esc((p.im||[]).join('\n'))}</textarea>
- <label>رابط فيديو (يوتيوب أو ملف مباشر)</label><input id="e8" value="${esc(p.vid)}">
+ <label>رابط فيديو (يوتيوب أو ملف مباشر)</label><input id="e8" value="${esc(p.vid)}"><label>رابط تيك توك</label><input id="e9" value="${esc(p.tt)}" placeholder="https://www.tiktok.com/@...">
  <button class="btn" style="width:100%;margin-top:18px;padding:15px" onclick="saveP(${id||0})">حفظ</button>
  <hr style="margin:24px 0;border:0;border-top:1px solid #0002"><h2>إضافة عرض</h2><label>المكان</label><select id="o1">${S.places.map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select>
  <label>نص العرض</label><input id="o2"><label>رابط صورة (اختياري)</label><input id="o3"><button class="btn" style="width:100%;margin-top:14px" onclick="saveO()">نشر العرض</button>
  <hr style="margin:24px 0;border:0;border-top:1px solid #0002"><h2>الإعلانات</h2><label>صورة إعلان 1</label><input id="d1" value="${esc(S.ads.ad1.img)}"><label>رابطه</label><input id="d2" value="${esc(S.ads.ad1.link)}">
  <label>صورة إعلان 2</label><input id="d3" value="${esc(S.ads.ad2.img)}"><label>رابطه</label><input id="d4" value="${esc(S.ads.ad2.link)}"><button class="btn" style="width:100%;margin-top:14px" onclick="saveA()">حفظ الإعلانات</button></div>`;
  $('mod').classList.add('on')}
-function saveP(id){const o={id:id||Date.now(),n:$('e1').value.trim(),c:$('e2').value,d:$('e3').value,ph:$('e4').value,ad:$('e5').value,map:$('e6').value,im:$('e7').value.split('\n').map(s=>s.trim()).filter(Boolean),vid:$('e8').value.trim()};
+function saveP(id){const o={id:id||Date.now(),n:$('e1').value.trim(),c:$('e2').value,d:$('e3').value,ph:$('e4').value,ad:$('e5').value,map:$('e6').value,im:$('e7').value.split('\n').map(s=>s.trim()).filter(Boolean),vid:$('e8').value.trim(),tt:$('e9').value.trim()};
  if(!o.n)return toast('اكتب الاسم أولاً');id?S.places=S.places.map(x=>x.id==id?o:x):S.places.push(o);done()}
 function saveO(){const t=$('o2').value.trim();if(!t)return toast('اكتب نص العرض');S.offers.unshift({id:Date.now(),pid:+$('o1').value,t,im:$('o3').value.trim(),date:Date.now()});done()}
 function saveA(){S.ads={ad1:{img:$('d1').value,link:$('d2').value},ad2:{img:$('d3').value,link:$('d4').value}};done()}
