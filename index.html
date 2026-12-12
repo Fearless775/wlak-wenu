@@ -126,7 +126,7 @@ nav button.on{background:#ffffff1f;color:#fff}
 
 <script>
 const APP_NAME='ولك وينو';           // غيّر الاسم من هنا
-const ADMIN_WA='970599000000';     // رقم واتساب المدير لطلبات الإضافة
+const ADMIN_WA='972599477840';     // رقم واتساب المدير لطلبات الإضافة
 const KEY='wijha_v1';
 const CATS=[['hotel','فنادق','🏨','#4f6df5,#7a4fe6'],['rest','مطاعم','🍽️','#f7b53b,#f07a1a'],['chalet','شاليهات','🏡','#2fbf8a,#1a8f6a'],['cafe','مقاهي','☕','#a0693a,#6e4423'],['sweet','حلويات','🍰','#ec5fa0,#c43a7a'],['nuts','محامص','🥜','#d9a441,#a8741a'],['phone','موبايلات','📱','#4aa8e8,#2a6fd0'],['event','مناسبات','🎉','#a35cf0,#6d35c9'],['car','سيارات','🚗','#8a6cf0,#5a3fd0'],['cloth','ملابس','👕','#e65aa5,#c43a82']];
 const cat=id=>CATS.find(c=>c[0]===id)||CATS[0];
@@ -201,7 +201,7 @@ function saveO(){const t=$('o2').value.trim();if(!t)return toast('اكتب نص 
 function saveA(){S.ads={ad1:{img:$('d1').value,link:$('d2').value},ad2:{img:$('d3').value,link:$('d4').value}};done()}
 function del(id){if(!confirm('حذف هذا المكان؟'))return;S.places=S.places.filter(x=>x.id!=id);S.offers=S.offers.filter(o=>o.pid!=id);done()}
 function done(){save();closeM();render(document.querySelector('.page.on').id.slice(2));tk();badge();toast('تم الحفظ')}
-function sendReq(){const m=`طلب إضافة نشاط%0Aالاسم: ${$('a1').value}%0Aالنوع: ${$('a2').value}%0Aالهاتف: ${$('a3').value}`;open('https://wa.me/'+ADMIN_WA+'?text='+m)}
+function sendReq(){const n=$('a1').value.trim(),t=$('a2').value,ph=$('a3').value.trim();if(!n||!ph){alert('الرجاء تعبئة اسم النشاط ورقم الهاتف');return}const m=`طلب إضافة نشاط\nالاسم: ${n}\nالنوع: ${t}\nالهاتف: ${ph}`;open('https://wa.me/'+ADMIN_WA+'?text='+encodeURIComponent(m))}
 function badge(){const n=Math.max(0,S.offers.length-SEEN);$('bd').style.display=n?'flex':'none';$('bd').textContent=n}
 let ti=0;function tk(){const l=S.offers;if(!l.length){$('tk').textContent=APP_NAME+' — دليلك لأفضل الأماكن';return}
  const o=l[ti++%l.length],p=S.places.find(x=>x.id==o.pid)||{};$('tk').style.opacity=0;setTimeout(()=>{$('tk').textContent=(p.n?p.n+': ':'')+o.t;$('tk').style.opacity=1},300)}
