@@ -140,7 +140,7 @@ const seed={places:[
  offers:[{id:1,pid:2,t:'خصم ٢٠٪ على الفاتورة',im:'',date:Date.now()}],ads:{ad1:{img:'',link:''},ad2:{img:'',link:''}}};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){S=seed}
 let FAV=[],SEEN=0;try{FAV=JSON.parse(localStorage.getItem(KEY+'f'))||[];SEEN=+localStorage.getItem(KEY+'s')||0}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.cloudSave)window.cloudSave(S)};
 const saveF=()=>{try{localStorage.setItem(KEY+'f',JSON.stringify(FAV))}catch(e){}};
 const ADMIN=/[?&]admin/.test(location.search);
 const $=id=>document.getElementById(id);
@@ -148,7 +148,10 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&g
 document.title=APP_NAME;$('logo').innerHTML='<img src="icon.svg" class="lg" alt=""><span class="lt"><span class="w1">ولك</span> <b>وينو</b><small>دليلك لكل مكان في نابلس</small></span>';
 const TABS=[['home','🏠','الرئيسية'],['guide','🧭','الدليل'],['map','🗺️','الخريطة'],['cats','▦','التصنيفات'],['add','➕','أضف']];
 $('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
-if(ADMIN)$('adm').style.display='block';
+let AUTHED=false;
+function setAuthed(v){AUTHED=v;$('adm').style.display=v?'block':'none';if(v)closeM()}
+function loginSheet(){$('sheet').innerHTML='<div class="pad fm"><h2>دخول المدير</h2><label>البريد الإلكتروني</label><input id="l1" type="email" autocomplete="username"><label>كلمة المرور</label><input id="l2" type="password" autocomplete="current-password"><button class="btn" style="width:100%;margin-top:18px;padding:15px" onclick="doLogin($(\'l1\').value.trim(),$(\'l2\').value)">دخول</button></div>';$('mod').classList.add('on')}
+function onCloud(d){S={places:d.places||[],offers:d.offers||[],ads:Object.assign({ad1:{img:'',link:''},ad2:{img:'',link:''}},d.ads||{})};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};render(document.querySelector('.page.on').id.slice(2));tk();badge()}
 let gcat='all';
 function go(p,keep){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===p));
@@ -180,7 +183,7 @@ function openP(id){const p=S.places.find(x=>x.id==id);if(!p)return;
  const wa=(p.ph||'').replace(/\D/g,'').replace(/^0/,'970');
  $('sheet').innerHTML=`<button class="x" onclick="closeM()">✕</button><div class="gal">${g}</div><div class="pad"><small style="color:var(--gold);font-weight:700">${cat(p.c)[2]} ${cat(p.c)[1]}</small><h2 style="margin:4px 0 8px;font-size:23px">${esc(p.n)}</h2><p style="color:var(--mut);font-size:14px;line-height:1.8">${esc(p.d)}</p><p style="margin-top:10px;font-size:14px">📍 ${esc(p.ad)}</p>
  <div class="acts"><a href="tel:${esc(p.ph)}">📞 اتصال</a><a class="g" href="https://wa.me/${wa}" target="_blank">واتساب</a><a class="y" href="${esc(p.map)}" target="_blank">📍 الموقع</a></div>
- ${ADMIN?`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" onclick="edit(${p.id})">تعديل</button><button class="btn" style="background:var(--red)" onclick="del(${p.id})">حذف</button></div>`:''}</div>`;
+ ${AUTHED?`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" onclick="edit(${p.id})">تعديل</button><button class="btn" style="background:var(--red)" onclick="del(${p.id})">حذف</button></div>`:''}</div>`;
  $('mod').classList.add('on')}
 function closeM(){$('mod').classList.remove('on')}
 function edit(id){const p=S.places.find(x=>x.id==id)||{c:'hotel',im:[]};
@@ -201,12 +204,24 @@ function saveO(){const t=$('o2').value.trim();if(!t)return toast('اكتب نص 
 function saveA(){S.ads={ad1:{img:$('d1').value,link:$('d2').value},ad2:{img:$('d3').value,link:$('d4').value}};done()}
 function del(id){if(!confirm('حذف هذا المكان؟'))return;S.places=S.places.filter(x=>x.id!=id);S.offers=S.offers.filter(o=>o.pid!=id);done()}
 function done(){save();closeM();render(document.querySelector('.page.on').id.slice(2));tk();badge();toast('تم الحفظ')}
-function sendReq(){const n=$('a1').value.trim(),t=$('a2').value,ph=$('a3').value.trim();if(!n||!ph){alert('الرجاء تعبئة اسم النشاط ورقم الهاتف');return}const m=`طلب إضافة نشاط\nالاسم: ${n}\nالنوع: ${t}\nالهاتف: ${ph}`;open('https://wa.me/'+ADMIN_WA+'?text='+encodeURIComponent(m))}
+function sendReq(){const m=`طلب إضافة نشاط%0Aالاسم: ${$('a1').value}%0Aالنوع: ${$('a2').value}%0Aالهاتف: ${$('a3').value}`;open('https://wa.me/'+ADMIN_WA+'?text='+m)}
 function badge(){const n=Math.max(0,S.offers.length-SEEN);$('bd').style.display=n?'flex':'none';$('bd').textContent=n}
 let ti=0;function tk(){const l=S.offers;if(!l.length){$('tk').textContent=APP_NAME+' — دليلك لأفضل الأماكن';return}
  const o=l[ti++%l.length],p=S.places.find(x=>x.id==o.pid)||{};$('tk').style.opacity=0;setTimeout(()=>{$('tk').textContent=(p.n?p.n+': ':'')+o.t;$('tk').style.opacity=1},300)}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1800)}
 go('home');tk();badge();setInterval(tk,4000);
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {getFirestore,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyDEQUBVWrurs0gLtt2n_qrXFYbIgVlZm8E",authDomain:"wlak-wenu.firebaseapp.com",projectId:"wlak-wenu",storageBucket:"wlak-wenu.firebasestorage.app",messagingSenderId:"530637796122",appId:"1:530637796122:web:3903590b1b19f02934b2a3"});
+const db=getFirestore(app),auth=getAuth(app),ref=doc(db,'wlak','data');
+onSnapshot(ref,s=>{if(s.exists())onCloud(s.data())},e=>console.warn(e));
+window.cloudSave=async d=>{try{await setDoc(ref,JSON.parse(JSON.stringify(d)));toast('تم الحفظ ✓')}catch(e){toast('تعذر الحفظ، تأكد من تسجيل الدخول')}};
+window.doLogin=async(m,p)=>{try{await signInWithEmailAndPassword(auth,m,p)}catch(e){toast('بيانات الدخول غير صحيحة')}};
+window.doLogout=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{setAuthed(!!u&&ADMIN);if(ADMIN&&!u)loginSheet()});
 </script>
 </body>
 </html>
